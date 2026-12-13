@@ -25,19 +25,13 @@ npm start --prefix server
 Set `NODE_ENV=production`, `PORT`, `MONGODB_URI`, and `CLIENT_ORIGIN` in the server environment. Serve `client/dist` from a static host/CDN or configure your reverse proxy to route the frontend and `/api` to the Express server. Use HTTPS for camera access. Configure CORS to your deployed frontend origin.
 
 ## Figma sticker library
-The supplied Figma design URL could not be fetched from this environment (Figma may require an authenticated session). The project therefore includes clearly identified starter status stickers and supports importing the actual Figma exports. To use the exact supplied library:
-1. Open the provided Figma file and export each sticker/frame as SVG or PNG (transparent background recommended).
-2. Add exported files to `client/src/assets/stickers/`.
-3. Register each asset in `client/src/stickers.js` using the same object shape as the existing entries, e.g. `{ id: 'approved', name: 'Approved', src: '/stickers/approved.svg' }`.
-4. Place the files in `client/public/stickers/` (create the folder) if using URL paths, or import them directly in `stickers.js`.
-
-Do not use screenshots of the Figma canvas when individual transparent exports are available. The bundled stickers are placeholders, not a claim that they are the exact Figma assets.
+The twelve transparent sticker illustrations (`Group 81.png` through `Group 92.png`) are imported from `client/src/assets/stickers/` and shown in the editor picker. The original filenames and PNG data are preserved. `Rectangle 1.png` and `Rectangle 2.png` are near-opaque portrait purple panels, not standalone cut-out sticker artwork; they remain in the folder but are not placed over photos as stickers. Additional transparent PNG/SVG artwork can be imported in the editor or added to `stickers.js` with a source import.
 
 ## Functionality
 - Camera capture with front/rear camera preference; gracefully falls back when unavailable.
 - Upload image from device.
-- Freehand pointer drawing, color and brush width, undo, clear.
-- Add stickers, select, drag, resize, rotate and delete.
+- Freehand touch/mouse drawing with preset and custom colors, adjustable brush size, eraser, undo, redo and clear.
+- Add the supplied transparent sticker artwork or import transparent PNG/SVG stickers; select, drag, resize, rotate and delete.
 - Import custom PNG/SVG sticker files.
 - Flatten image + strokes + stickers to PNG download.
 - Optional MongoDB project save/list/delete API. Image payloads are limited to 12 MB by default; tune `MAX_IMAGE_BYTES` if needed.
