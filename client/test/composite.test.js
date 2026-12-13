@@ -5,6 +5,14 @@ import test from 'node:test';
 import { composePhoto } from '../src/composite.js';
 import { buildStickerLibrary } from '../src/stickerLibrary.js';
 
+test('Vercel forwards same-origin project API requests to the deployed backend', () => {
+  const config = JSON.parse(readFileSync(join(process.cwd(), 'vercel.json'), 'utf8'));
+  assert.deepEqual(config.rewrites, [{
+    source: '/api/:path*',
+    destination: 'https://interactive-photo-canvas-xkud.vercel.app/api/:path*'
+  }]);
+});
+
 test('local sticker images are discovered automatically and retain their PNG alpha channels', () => {
   const sourceDir = join(process.cwd(), 'src', 'assets', 'stickers');
   const manifest = readFileSync(join(process.cwd(), 'src', 'stickers.js'), 'utf8');

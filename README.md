@@ -129,7 +129,7 @@ The application can be deployed using Vercel.
 - Backend: Deploy the `server` directory.
 - Database: Use MongoDB Atlas.
 
-Deploy the frontend and backend as separate Vercel projects. Set `MONGODB_URI`, `CLIENT_ORIGIN` (the deployed frontend origin), and `NODE_ENV=production` in the backend project's environment. Deploy the backend with the Vercel project root set to `server`. In the frontend project, set build-time `VITE_API_BASE_URL` to the backend origin (for example `https://your-api.vercel.app`) and redeploy. Local development leaves this value empty so Vite's `/api` proxy uses `localhost:5000`.
+Deploy the frontend and backend as separate Vercel projects. Set `MONGODB_URI`, `CLIENT_ORIGIN` (the deployed frontend origin), and `NODE_ENV=production` in the backend project's environment. Deploy the backend with the Vercel project root set to `server`. The frontend's `client/vercel.json` proxies `/api/*` to the backend domain; leave `VITE_API_BASE_URL` empty unless you prefer a direct cross-origin connection. Local development uses Vite's `/api` proxy to `localhost:5000`.
 
 ## Security
 

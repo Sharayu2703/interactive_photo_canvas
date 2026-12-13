@@ -14,11 +14,11 @@ import { notFound, errorHandler } from './middleware/errors.js';
 const app = express();
 const port = Number(process.env.PORT || 5000);
 
-const allowedOrigins = (
-  process.env.CLIENT_ORIGIN || 'http://localhost:5173'
-)
-  .split(',')
-  .map((x) => x.trim());
+const allowedOrigins = new Set([
+  'http://localhost:5173',
+  'https://interactive-photo-canvas.vercel.app',
+  ...(process.env.CLIENT_ORIGIN || '').split(',').map((origin) => origin.trim()).filter(Boolean)
+]);
 
 app.disable('x-powered-by');
 if (process.env.VERCEL) app.set('trust proxy', 1);
@@ -34,7 +34,7 @@ app.use(compression());
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.has(origin)) {
         return callback(null, true);
       }
 
