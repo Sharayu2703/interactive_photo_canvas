@@ -1,19 +1,28 @@
 ﻿import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { composePhoto } from '../src/composite.js';
+import { buildStickerLibrary } from '../src/stickerLibrary.js';
 
-test('all Group 81-92 sticker PNGs exist as transparent source assets and are imported', () => {
+test('local sticker images are discovered automatically and retain their PNG alpha channels', () => {
   const sourceDir = join(process.cwd(), 'src', 'assets', 'stickers');
   const manifest = readFileSync(join(process.cwd(), 'src', 'stickers.js'), 'utf8');
+  const app = readFileSync(join(process.cwd(), 'src', 'App.jsx'), 'utf8');
+  const files = readdirSync(sourceDir).filter(name => /\.(png|jpe?g|webp|avif)$/i.test(name));
+  const stickerFiles = files.filter(name => !/^Rectangle [12]\.png$/i.test(name));
 
-  for (let number = 81; number <= 92; number += 1) {
-    const filename = `Group ${number}.png`;
-    const path = join(sourceDir, filename);
-    assert.ok(existsSync(path), `${filename} is missing`);
-    assert.match(manifest, new RegExp(`from './assets/stickers/Group ${number}\\.png'`), `${filename} is not imported`);
-    const png = readFileSync(path);
+  assert.match(manifest, /import\.meta\.glob\(\[/);
+  assert.match(manifest, /!\.\/assets\/stickers\/Rectangle 1\.png/);
+  assert.match(manifest, /!\.\/assets\/stickers\/Rectangle 2\.png/);
+  assert.doesNotMatch(app, /stickerFileRef|Import your own sticker/);
+  assert.equal(stickerFiles.length, 12);
+  const discovered = buildStickerLibrary(Object.fromEntries(files.map(name => [`./assets/stickers/${name}`, `/assets/stickers/${name}`])));
+  assert.deepEqual(discovered.map(sticker => sticker.name).sort(), ['Awesome', 'Done!', 'Gesture burst', 'Good idea', 'High alert', 'Lead', 'Legacy', 'LOL!', 'Thanks', 'Wow burst', 'Wow!', 'Work busy'].sort());
+  assert.ok(discovered.every(sticker => sticker.src.includes('/assets/stickers/')));
+  for (const filename of stickerFiles) {
+    if (!filename.toLowerCase().endsWith('.png')) continue;
+    const png = readFileSync(join(sourceDir, filename));
     assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], `${filename} is not PNG`);
     assert.equal(png[25], 6, `${filename} does not contain an RGBA channel`);
   }

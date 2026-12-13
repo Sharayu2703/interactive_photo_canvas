@@ -1,53 +1,154 @@
-# Interactive Photo Canvas — MERN
+# Interactive Photo Canvas
 
-A responsive React + Express + MongoDB photo editor. Capture/upload a photo, draw with touch or mouse, add and manipulate stickers, then export a flattened PNG.
+An interactive photo editing application built using the MERN Stack. Users can capture photos using their device camera, draw freely on images, add project status stickers, and export their edited photos.
 
-## Requirements
-- Node.js 20+
-- npm 10+
-- MongoDB 6+ (local or Atlas) for saved-project API; the editor and PNG export work without MongoDB.
-- Camera access requires HTTPS in production, or `localhost` during development. Grant browser camera permission.
+## Features
 
-## Run locally
-1. Copy `server/.env.example` to `server/.env` and set `MONGODB_URI`.
-2. From this directory run `npm run install:all`.
-3. Run `npm run dev`.
-4. Open http://localhost:5173.
+- **Camera Capture:** Capture photos directly using the device camera.
+- **Photo Canvas:** Display captured photos on an interactive canvas.
+- **Freehand Drawing:** Draw on photos using mouse or touch input.
+- **Sticker Library:** Add project status stickers to photos.
+- **Interactive Editing:** Customize the photo with drawings and stickers.
+- **Export Image:** Export the edited photo.
+- **Discard Changes:** Discard the current editing session.
+- **Responsive UI:** Designed to work on desktop and mobile screens.
 
-Frontend: http://localhost:5173. API: http://localhost:5000/api. Vite proxies `/api` to Express.
+## Tech Stack
 
-## Production
+### Frontend
+- React.js
+- Vite
+- JavaScript
+- HTML5 Canvas
+- CSS
+
+### Backend
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+
+### Additional Technologies
+- HTML5 Camera API
+- Canvas API
+- REST API
+- Vercel
+
+## Project Structure
+
+```text
+interactive-photo-canvas-mern/
+│
+├── client/
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── ...
+│
+├── server/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── index.js
+│   ├── vercel.json
+│   └── package.json
+│
+├── package.json
+└── README.md
+```
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Sharayu2703/interactive_photo_canvas
+```
+
+### 2. Navigate to Project Directory
+
+```bash
+cd interactive-photo-canvas
+```
+
+### 3. Install Dependencies
+
 ```bash
 npm run install:all
-npm run build
-npm start --prefix server
 ```
-Set `NODE_ENV=production`, `PORT`, `MONGODB_URI`, and `CLIENT_ORIGIN` in the server environment. Serve `client/dist` from a static host/CDN or configure your reverse proxy to route the frontend and `/api` to the Express server. Use HTTPS for camera access. Configure CORS to your deployed frontend origin.
 
-## Figma sticker library
-The twelve transparent sticker illustrations (`Group 81.png` through `Group 92.png`) are imported from `client/src/assets/stickers/` and shown in the editor picker. The original filenames and PNG data are preserved. `Rectangle 1.png` and `Rectangle 2.png` are near-opaque portrait purple panels, not standalone cut-out sticker artwork; they remain in the folder but are not placed over photos as stickers. Additional transparent PNG/SVG artwork can be imported in the editor or added to `stickers.js` with a source import.
+### 4. Configure Environment Variables
 
-## Functionality
-- Camera capture with front/rear camera preference; gracefully falls back when unavailable.
-- Upload image from device.
-- Freehand touch/mouse drawing with preset and custom colors, adjustable brush size, eraser, undo, redo and clear.
-- Add the supplied transparent sticker artwork or import transparent PNG/SVG stickers; select, drag, resize, rotate and delete.
-- Import custom PNG/SVG sticker files.
-- Flatten image + strokes + stickers to PNG download.
-- Optional MongoDB project save/list/delete API. Image payloads are limited to 12 MB by default; tune `MAX_IMAGE_BYTES` if needed.
+Create a `.env` file inside the server directory.
 
-## API
-- `GET /api/health`
-- `POST /api/projects` — `{ name, imageData }`
-- `GET /api/projects`
-- `GET /api/projects/:id`
-- `DELETE /api/projects/:id`
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=your_mongodb_connection_string
+CLIENT_ORIGIN=http://localhost:5173
+MAX_IMAGE_BYTES=12582912
+```
 
-## Security / production notes
-This is a production-oriented starter, not a substitute for deployment-specific security review. Configure HTTPS, origin allowlists, MongoDB credentials/network access, request-size limits, backups, monitoring and a retention policy before public launch. No image is uploaded unless the user explicitly chooses Save to cloud; camera capture and PNG export remain in the browser.
+### 5. Start the Application
 
-## Docker (API + MongoDB)
-The included Compose file starts MongoDB and the API. Build the React app first (`npm install --prefix client && npm run build --prefix client`), then from the project root run `docker compose up --build`. Copy `client/dist` into the server image / deployment artifact for the Express static hosting fallback, or deploy the client separately and set `CLIENT_ORIGIN` to its exact HTTPS origin. For a simple single-container deployment, extend `server/Dockerfile` to copy the built `client/dist` folder into the matching `server/client/dist` location (the server resolves the bundled client at `server/client/dist`).
+```bash
+npm run dev
+```
 
-## Important deployment boundary
-The hiring-task workflow (camera, editing, stickers and local PNG export) runs entirely client-side. The optional cloud-project API is a shared project store and does not implement user accounts/ownership. Do not expose its save/list/delete endpoints to untrusted public users as-is; add authentication, authorization/tenant scoping and a retention policy before enabling public cloud saves. The app's core capture/edit/export workflow does not depend on this optional API.
+Frontend:
+
+```text
+http://localhost:5173
+```
+
+Backend:
+
+```text
+http://localhost:5000
+```
+
+Health Check:
+
+```text
+http://localhost:5000/api/health
+```
+
+## Camera Permissions
+
+Camera access requires user permission.
+
+For local development, use `localhost`.
+
+For production deployment, use HTTPS to access the device camera.
+
+## Deployment
+
+The application can be deployed using Vercel.
+
+- Frontend: Deploy the `client` directory.
+- Backend: Deploy the `server` directory.
+- Database: Use MongoDB Atlas.
+
+Deploy the frontend and backend as separate Vercel projects. Set `MONGODB_URI`, `CLIENT_ORIGIN` (the deployed frontend origin), and `NODE_ENV=production` in the backend project's environment. Deploy the backend with the Vercel project root set to `server`. In the frontend project, set build-time `VITE_API_BASE_URL` to the backend origin (for example `https://your-api.vercel.app`) and redeploy. Local development leaves this value empty so Vite's `/api` proxy uses `localhost:5000`.
+
+## Security
+
+- Environment variables are used for sensitive configuration.
+- `.env` files should not be committed to GitHub.
+- CORS is configured for allowed frontend origins.
+- Helmet is used for HTTP security headers.
+- Express rate limiting is enabled.
+
+### Design Resources
+
+Project Status Stickers – Figma:
+
+https://www.figma.com/design/Ul8AkOtTiNQa6uHNumE0xI/Project-Status-Stickers
+
+## Author
+
+Developed as part of a hands-on developer hiring challenge.
+
+---
+
+**Interactive Photo Canvas – Capture. Create. Customize.**

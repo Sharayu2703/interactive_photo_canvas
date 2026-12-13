@@ -21,6 +21,7 @@ const allowedOrigins = (
   .map((x) => x.trim());
 
 app.disable('x-powered-by');
+if (process.env.VERCEL) app.set('trust proxy', 1);
 
 app.use(
   helmet({
@@ -78,14 +79,21 @@ async function connectDB() {
   }
 
   if (!process.env.MONGODB_URI) {
-    throw new Error('MONGODB_URI is not configured');
+    const error = new Error('MongoDB is not configured. Set MONGODB_URI in the server deployment environment.');
+    error.status = 503;
+    error.expose = true;
+    throw error;
   }
 
   if (!mongoConnection) {
     mongoConnection = mongoose
       .connect(process.env.MONGODB_URI)
-      .catch((error) => {
+      .catch((cause) => {
         mongoConnection = null;
+        const error = new Error('MongoDB connection failed. Check the URI credentials and Atlas network access list.');
+        error.status = 503;
+        error.expose = true;
+        error.cause = cause;
         throw error;
       });
   }
@@ -94,6 +102,14 @@ async function connectDB() {
 }
 
 // API health check
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    service: 'interactive-photo-canvas-api',
+    health: '/api/health'
+  });
+});
+
 app.get('/api/health', async (req, res, next) => {
   try {
     await connectDB();
@@ -130,7 +146,7 @@ app.use(errorHandler);
 export default app;
 
 // Local development only
-if (process.env.NODE_ENV !== 'production') {
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
   app.listen(port, () => {
     console.log(`API listening on http://localhost:${port}`);
   });
